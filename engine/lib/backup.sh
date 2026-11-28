@@ -113,7 +113,7 @@ vx_backup_file() {
 # set always exists whenever anything was applied.
 vx_backup_note_created() {
     local p="$1"
-    [[ "${DRRY_RUN:-0}" == "1" ]] && return 0
+    [[ "${DRY_RUN}" == "1" ]] && return 0
     if [[ -z "${VANTYX_BACKUP_ID}" || "${VANTYX_BACKUP_ID}" == "none" ]]; then
         VANTYX_BACKUP_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$"
         vx_ensure_dir "${BACKUP_ROOT}/${VANTYX_BACKUP_ID}/files"
