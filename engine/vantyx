@@ -1,0 +1,474 @@
+#!/usr/bin/env bash
+# =============================================================================
+# VANTYX-SOLUS-47 - the transformation engine CLI.
+#
+#   vantyx doctor                    probe the system + dependencies
+#   vantyx apply [options]           transform Solus -> VANTYX LINUX 47
+#   vantyx modules                   list the transformation modules
+#   vantyx validate [options]        verify the installed state
+#   vantyx status                    installed? version? backups?
+#   vantyx backup                    snapshot the current originals
+#   vantyx restore [id|latest]       roll back a transformation
+#   vantyx uninstall [options]       full rollback + cleanup
+#   vantyx report                    show the last transformation report
+#   vantyx logs                      show the last log tail
+#   vantyx iso build|verify ...      ISO builder / validator wrapper
+#
+# Options for apply/validate/uninstall:
+#   --modules a,b,c      subset of modules (default: per flavor)
+#   --desktop gnome|xfce flavor: gnome (default, the primary line) installs
+#                        and configures GNOME with GDM as the default
+#                        display manager; xfce is the original Xfce
+#                        transformation.  VANTYX_DESKTOP env too.
+#   --root DIR           operate on a staged tree instead of "/" (the
+#                        remaster-iso.sh pipeline and the QA tests use
+#                        this; no root privileges needed)
+#   --user NAME          seed the desktop config for this user
+#   --dry-run            show every action, write nothing
+#   --yes / -y           non-interactive
+#   --force              restore: overwrite user-modified files
+#
+# See documentation/INSTALL.md for the guided walkthrough.
+# =============================================================================
+set -euo pipefail
+
+VANTYX_BIN="$0"
+VANTYX_ARGV=("$@")
+
+# shellcheck source=lib/core.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/core.sh"
+# shellcheck source=lib/detect.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/detect.sh"
+# shellcheck source=lib/backup.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/backup.sh"
+# shellcheck source=modules/assets.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/assets.sh"
+# shellcheck source=modules/desktop.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/desktop.sh"
+# shellcheck source=modules/apps.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/apps.sh"
+# shellcheck source=modules/plymouth.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/plymouth.sh"
+# shellcheck source=modules/grub.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/grub.sh"
+# shellcheck source=modules/branding.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/branding.sh"
+# shellcheck source=modules/lightdm.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/lightdm.sh"
+# shellcheck source=modules/gnome.sh
+source "$(dirname "${BASH_SOURCE[0]}")/modules/gnome.sh"
+
+# The complete module set.  The DEFAULT set depends on the flavor:
+#   gnome (primary line): assets gnome apps plymouth grub branding - the
+#        xfce desktop + lightdm modules are skipped (GNOME + GDM own the
+#        session stack once the gnome module wires them in).
+#   xfce (original): every module.
+ALL_MODULES=(assets desktop apps plymouth grub branding lightdm)
+ALL_MODULES_GNOME=(assets gnome apps plymouth grub branding)
+ALL_MODULES_XFCE=("${ALL_MODULES[@]}")
+# every module the engine knows (union of the flavors; drives the module
+# listing and the --modules validation)
+ALL_MODULES_KNOWN=(assets desktop gnome apps plymouth grub branding lightdm)
+
+usage() {
+    sed -n '2,40p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit "${1:-0}"
+}
+
+vx_cmd_modules() {
+    printf 'VANTYX transformation modules (kit %s):\n\n' "${KIT_VERSION}"
+    local m var
+    for m in "${ALL_MODULES_KNOWN[@]}"; do
+        var="VX_MODULE_${m^^}_DESC"
+        printf '  %-10s %s\n' "${m}" "${!var}"
+    done
+}
+
+vx_cmd_doctor() {
+    vx_set_root "${ROOT}"
+    step "VANTYX doctor - probing this system (kit ${KIT_VERSION})"
+    local report="${ROOT}/tmp/vantyx-doctor.txt"
+    rm -f "${report}" 2>/dev/null || true
+    vx_detect_facts "${report}"
+    cat "${report}" 2>/dev/null | sed 's/^/  /' >&2 || true
+    rm -f "${report}" 2>/dev/null || true
+
+    if [[ "${VANTYX_COMPATIBLE}" == "1" ]]; then
+        ok "target is Solus - compatible"
+    else
+        warn "target is NOT Solus (${VANTYX_BASE_PRETTY})"
+        warn "apply will refuse to run; --root staging is unaffected"
+    fi
+    if [[ "${VANTYX_GNOME}" == "2" ]]; then
+        ok "GNOME detected (score ${VANTYX_GNOME}/2)"
+    else
+        log "GNOME score ${VANTYX_GNOME}/2 (the gnome module installs it when missing)"
+    fi
+    [[ "${VANTYX_XFCE}" == "2" ]] && ok "Xfce detected" \
+        || warn "Xfce not fully detected (score ${VANTYX_XFCE}/2)"
+    ok "active display manager: ${VANTYX_DM_ACTIVE} (installed: ${VANTYX_DM})"
+    if vx_have fastfetch; then
+        if [[ -s "${ROOT}/etc/fastfetch/config.jsonc" ]]; then
+            ok "fastfetch present + VANTYX config installed"
+        else
+            warn "fastfetch present but the VANTYX config is not installed yet"
+        fi
+    else
+        warn "fastfetch not installed (the gnome module installs it; 'sudo eopkg install fastfetch' otherwise)"
+    fi
+    [[ "${VANTYX_PYTHON}" == "yes" ]] && ok "python3 available (asset generation)" \
+        || err "python3 missing - required"
+    [[ "${VANTYX_PLYMOUTH_SCRIPT}" == "yes" ]] \
+        && ok "plymouth script plugin available" \
+        || warn "plymouth script plugin missing (fallback noted in docs)"
+    [[ -n "${VANTYX_GRUB_MKCONFIG}" ]] \
+        && ok "grub regeneration available (${VANTYX_GRUB_MKCONFIG})" \
+        || warn "grub-mkconfig not found (manual activation documented)"
+    return 0
+}
+
+vx_cmd_apply() {
+    vx_set_root "${ROOT}"
+    require_root_or_dir "apply"
+    vx_log_init
+    vx_backup_resume
+    trap vx_mod_assets_cleanup EXIT
+    step "VANTYX LINUX 47 transformation - kit ${KIT_VERSION}"
+    log "target root: ${ROOT}"
+
+    local report="${LOG_DIR}/last-report.txt"
+    if [[ "${DRY_RUN}" != "1" ]]; then
+        vx_ensure_dir "${LOG_DIR}"
+        : >"${report}"
+        printf 'VANTYX LINUX 47 transformation report\n' >>"${report}"
+        printf 'kit-version: %s\n' "${KIT_VERSION}" >>"${report}"
+        printf 'date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"${report}"
+        printf 'root: %s\n' "${ROOT}" >>"${report}"
+    fi
+
+    # ---- detection -----------------------------------------------------------
+    step "detecting the target system"
+    vx_detect_facts "${report}"
+    if [[ "${ROOT}" == "/" ]]; then
+        vx_detect_assert_compatible || die 2 "incompatible target"
+    else
+        log "staged root mode: compatibility assertions relaxed"
+    fi
+
+    # ---- module selection -----------------------------------------------------
+    step "selecting the modules"
+    local -a mods=()
+    local -a default_modules=("${ALL_MODULES[@]}")
+    if [[ "${VANTYX_DESKTOP:-gnome}" == "gnome" ]]; then
+        default_modules=("${ALL_MODULES_GNOME[@]}")
+        log "flavor: gnome (GNOME line; GDM becomes the default display manager)"
+    else
+        default_modules=("${ALL_MODULES_XFCE[@]}")
+        log "flavor: xfce (the original Xfce transformation)"
+    fi
+    if [[ -n "${MODULES_REQUESTED}" ]]; then
+        local m
+        local IFS=','
+        read -ra _req <<<"${MODULES_REQUESTED}"
+        unset IFS
+        for m in "${_req[@]}"; do
+            local found=0 mm
+            for mm in "${ALL_MODULES_KNOWN[@]}"; do
+                [[ "${m}" == "${mm}" ]] && found=1
+            done
+            [[ ${found} -eq 1 ]] || die 1 "unknown module: ${m}"
+            mods+=("${m}")
+        done
+    else
+        mods=("${default_modules[@]}")
+    fi
+    log "modules: ${mods[*]}"
+
+    # ---- confirmation -----------------------------------------------------------
+    if [[ "${ASSUME_YES}" != "1" && "${DRY_RUN}" != "1" && -t 0 && "${ROOT}" == "/" ]]; then
+        printf '\n  About to transform this Solus system into VANTYX LINUX 47.\n'
+        printf '  A full backup is taken first (restore: vantyx restore latest).\n'
+        printf '  Modules: %s\n\n' "${mods[*]}"
+        read -r -p "  Proceed? [y/N] " answer
+        case "${answer}" in
+            y|Y|yes|YES) ;;
+            *) log "aborted by user"; exit 0 ;;
+        esac
+    fi
+
+    # ---- apply each module --------------------------------------------------
+    local i=0
+    local m rc total=${#mods[@]}
+    for m in "${mods[@]}"; do
+        i=$((i + 1))
+        step "applying the ${m} module (${i}/${total})"
+        rc=0
+        "vx_mod_${m}_apply" || rc=$?
+        if (( rc != 0 )); then
+            err "module ${m} FAILED (rc=${rc}) - see ${LOG_DIR#/}"
+            if [[ "${report}" != "" && -f "${report}" ]]; then
+                printf 'module %s: FAILED rc=%s\n' "${m}" "${rc}" >>"${report}"
+            fi
+            die 3 "module ${m} failed; the system is in a consistent state - use 'vantyx restore' if needed"
+        fi
+        if [[ -f "${report}" ]]; then
+            printf 'module %s: OK\n' "${m}" >>"${report}"
+        fi
+    done
+
+    # ---- validation -------------------------------------------------------------
+    step "validating the result"
+    local problems=0
+    for m in "${mods[@]}"; do
+        rc=0
+        "vx_mod_${m}_validate" || rc=$?
+        if (( rc != 0 )); then
+            problems=$((problems + rc))
+            if [[ -f "${report}" ]]; then
+                printf 'module %s: %d validation problem(s)\n' "${m}" "${rc}" >>"${report}"
+            fi
+        fi
+    done
+    if (( problems == 0 )); then
+        ok "all module validations passed"
+        [[ -f "${report}" ]] && printf 'validation: PASS (0 problems)\n' >>"${report}"
+    else
+        warn "validation found ${problems} problem(s) - see above"
+        [[ -f "${report}" ]] \
+            && printf 'validation: %d problem(s)\n' "${problems}" >>"${report}"
+    fi
+
+    # ---- summary -----------------------------------------------------------------
+    step "writing the transformation report"
+    if [[ "${DRY_RUN}" != "1" ]]; then
+        {
+            printf 'backup-id: %s\n' "${VANTYX_BACKUP_ID:-none}"
+            printf 'manifest-entries: %s\n' "$(vx_manifest_count)"
+            printf 'files-managed: see %s\n' "${MANIFEST#/}"
+            printf 'log: %s\n' "${_LOGFILE#/}"
+            printf '\nvantyx restore latest   (roll everything back)\n'
+            printf 'vantyx report           (show this report)\n'
+        } >>"${report}"
+        ok "report: ${report#/}"
+        ok "log: ${_LOGFILE#/}"
+    fi
+    log "transformation complete - log out and back in to see VANTYX"
+    vx_mod_assets_cleanup
+    trap - EXIT
+    (( problems > 0 )) && return 3
+    return 0
+}
+
+vx_cmd_validate() {
+    vx_set_root "${ROOT}"
+    vx_log_init
+    step "validating the VANTYX installation"
+    vx_detect_facts ""
+    local -a mods=("${ALL_MODULES[@]}")
+    if [[ "${VANTYX_DESKTOP:-gnome}" == "gnome" ]]; then
+        mods=("${ALL_MODULES_GNOME[@]}")
+    else
+        mods=("${ALL_MODULES_XFCE[@]}")
+    fi
+    if [[ -n "${MODULES_REQUESTED}" ]]; then
+        local IFS=','
+        read -ra mods <<<"${MODULES_REQUESTED}"
+        unset IFS
+    fi
+    local m rc problems=0
+    for m in "${mods[@]}"; do
+        rc=0
+        "vx_mod_${m}_validate" || rc=$?
+        (( rc != 0 )) && problems=$((problems + rc))
+    done
+    if (( problems == 0 )); then
+        ok "validation PASS: all modules consistent"
+        return 0
+    fi
+    err "validation FAIL: ${problems} problem(s)"
+    return 3
+}
+
+vx_cmd_status() {
+    vx_set_root "${ROOT}"
+    printf 'VANTYX kit version:  %s\n' "${KIT_VERSION}"
+    printf 'target root:         %s\n' "${ROOT}"
+    printf 'installed state:     '
+    if [[ -f "${STATE_CONF}" ]]; then
+        printf 'YES (kit %s)\n' \
+            "$(grep '^kit-version=' "${STATE_CONF}" | cut -d= -f2)"
+    else
+        printf 'not applied\n'
+    fi
+    printf 'managed files:       %s\n' "$(vx_manifest_count)"
+    local id
+    id="$(vx_backup_current_id)"
+    printf 'active backup:       %s\n' "${id:-none}"
+    local n
+    n="$(vx_backup_list | wc -l | tr -d ' ')"
+    printf 'backups available:   %s\n' "${n}"
+    if (( n > 0 )); then
+        printf 'latest backups:\n'
+        vx_backup_list | head -n 3 | sed 's/^/  /'
+    fi
+}
+
+vx_cmd_backup() {
+    vx_set_root "${ROOT}"
+    require_root_or_dir "backup"
+    vx_log_init
+    step "manual backup of originals"
+    if [[ -z "$(vx_manifest_paths)" ]]; then
+        warn "nothing is applied yet - a manual backup snapshots nothing"
+        return 0
+    fi
+    warn "manual backups capture file originals on the NEXT apply pass;"
+    warn "the standard backup is created automatically during 'vantyx apply'"
+    return 0
+}
+
+# ---------------------------------------------------------------------------
+# per-module uninstall hooks: modules that change SYSTEM STATE beyond
+# managed files (the gnome module re-points display-manager.service) can
+# define vx_mod_<name>_uninstall; restore + uninstall call every defined
+# hook for the active flavor's module set BEFORE the generic file-level
+# rollback (so the recorded pre-state still exists while it is needed).
+# ---------------------------------------------------------------------------
+vx_call_module_uninstall_hooks() {
+    local -a mods=("${ALL_MODULES[@]}")
+    if [[ "${VANTYX_DESKTOP:-gnome}" == "gnome" ]]; then
+        mods=("${ALL_MODULES_GNOME[@]}")
+    else
+        mods=("${ALL_MODULES_XFCE[@]}")
+    fi
+    local m hook
+    for m in "${mods[@]}"; do
+        hook="vx_mod_${m}_uninstall"
+        if declare -F "${hook}" >/dev/null 2>&1; then
+            "${hook}" || warn "${hook} failed (continuing the rollback)"
+        fi
+    done
+    return 0
+}
+
+vx_cmd_restore() {
+    vx_set_root "${ROOT}"
+    require_root_or_dir "restore"
+    vx_log_init
+    local id="${1:-latest}"
+    [[ "${id}" == "latest" || -n "${id}" ]] || usage 1
+    vx_call_module_uninstall_hooks
+    vx_restore_backup "${id}" "${FORCE_FLAG:-0}" || return $?
+    return 0
+}
+
+vx_cmd_uninstall() {
+    vx_set_root "${ROOT}"
+    require_root_or_dir "uninstall"
+    vx_log_init
+    if [[ "${ASSUME_YES}" != "1" && "${DRY_RUN}" != "1" && -t 0 ]]; then
+        printf '\n  This removes every VANTYX transformation and restores the\n'
+        printf '  backed-up originals (backups are kept).\n'
+        read -r -p "  Proceed? [y/N] " answer
+        case "${answer}" in
+            y|Y|yes|YES) ;;
+            *) log "aborted by user"; exit 0 ;;
+        esac
+    fi
+    vx_call_module_uninstall_hooks
+    vx_uninstall "${FORCE_FLAG:-0}"
+}
+
+vx_cmd_report() {
+    vx_set_root "${ROOT}"
+    local report="${LOG_DIR}/last-report.txt"
+    if [[ -f "${report}" ]]; then
+        cat "${report}"
+    else
+        log "no report yet - run 'vantyx apply' first"
+        return 1
+    fi
+}
+
+vx_cmd_logs() {
+    vx_set_root "${ROOT}"
+    local latest
+    latest="$(ls -1t "${LOG_DIR}"/vantyx-*.log 2>/dev/null | head -n 1)"
+    if [[ -n "${latest}" ]]; then
+        log "showing ${latest#/} (last 60 lines)"
+        tail -n 60 "${latest}"
+    else
+        log "no logs yet"
+        return 1
+    fi
+}
+
+vx_cmd_iso() {
+    local sub="${1:-}"
+    shift || true
+    case "${sub}" in
+        build)
+            exec bash "${KIT_DIR}/scripts/remaster-iso.sh" "$@"
+            ;;
+        verify)
+            exec bash "${KIT_DIR}/scripts/verify-iso.sh" "$@"
+            ;;
+        fetch)
+            exec bash "${KIT_DIR}/scripts/fetch-base-iso.sh" "$@"
+            ;;
+        *)
+            usage 1
+            ;;
+    esac
+}
+
+# ---------------------------------------------------------------------------
+# argument parsing
+# ---------------------------------------------------------------------------
+ROOT="/"
+VANTYX_USER=""
+FORCE_FLAG="0"
+cmd=""
+POSITIONAL=()
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        doctor|apply|modules|validate|status|backup|restore|uninstall|report|logs|iso)
+            cmd="$1" ;;
+        --modules) MODULES_REQUESTED="$2"; shift ;;
+        --desktop) VANTYX_DESKTOP="$2"; shift ;;
+        --root) ROOT="$2"; shift ;;
+        --user) VANTYX_USER="$2"; shift ;;
+        --dry-run) DRY_RUN="1" ;;
+        --yes|-y) ASSUME_YES="1" ;;
+        --force) FORCE_FLAG="1" ;;
+        --verbose|-v) VERBOSE="1" ;;
+        --help|-h) usage 0 ;;
+        --*) err "unknown option: $1"; usage 1 ;;
+        *) POSITIONAL+=("$1") ;;
+    esac
+    shift
+done
+[[ -n "${cmd}" ]] || usage 1
+case "${VANTYX_DESKTOP:-gnome}" in
+    gnome|xfce) export VANTYX_DESKTOP="${VANTYX_DESKTOP:-gnome}" ;;
+    *) err "unknown --desktop '${VANTYX_DESKTOP}' (valid: gnome, xfce)"; exit 2 ;;
+esac
+[[ ${#POSITIONAL[@]} -gt 0 && "${cmd}" != "restore" ]] && {
+    err "unexpected argument: ${POSITIONAL[*]}"; usage 1; }
+
+export VANTYX_USER
+
+case "${cmd}" in
+    doctor)    vx_cmd_doctor ;;
+    modules)   vx_cmd_modules ;;
+    apply)     vx_cmd_apply ;;
+    validate)  vx_cmd_validate ;;
+    status)    vx_cmd_status ;;
+    backup)    vx_cmd_backup ;;
+    restore)   vx_cmd_restore "${POSITIONAL[0]:-latest}" ;;
+    uninstall) vx_cmd_uninstall ;;
+    report)    vx_cmd_report ;;
+    logs)      vx_cmd_logs ;;
+    iso)       vx_cmd_iso "${POSITIONAL[@]:-}" ;;
+esac
