@@ -49,7 +49,7 @@ The wrapper:
    - `<the folder>/vantyx-iso-out:/out` (outputs **and the base ISO cache**),
    - passes `--device /dev/kvm` if it exists (faster QEMU tests),
 3. executes `bash /src/docker-build-iso.sh` inside, which installs the
-toolchain (squashfs-tools, xorriso, rsync, curl, python3, file,
+   toolchain (squashfs-tools, xorriso, rsync, curl, python3, file,
    util-linux, e2fsprogs) and runs `scripts/remaster-iso.sh`.
 
 To also run the automated boot tests at the end of the build:
@@ -222,8 +222,8 @@ Each test has two phases:
 1. **Firmware boot**: boots the ISO through real firmware (OVMF for UEFI,
    SeaBIOS for legacy) headless (`-display none`), soaks for the timeout
    (default 300 s), then presses the ACPI power button via the QEMU
-   monitor. PASS = survived the soak and powered off - proves the El Torito
-   entry, bootloader config, kernel, initrd and live root all work.
+   monitor. PASS = survived the soak and powered off - proves the El
+   Torito entry, bootloader config, kernel, initrd and live root all work.
 2. **Serial console validation**: boots the kernel + initrd *extracted
    from the built ISO* with the live cmdline (plus `console=ttyS0` and
    without `quiet splash`, so the serial log is not silent). PASS = the
@@ -241,7 +241,7 @@ Notes:
   `VANTYX_QEMU_TIMEOUT=1200` (scripts).
 - Neither phase proves pixel output (no display attached); the boot menus
   and splash must be eyeballed on real hardware or with an interactive
-  `qemu-system-x86 -cdrom <iso>`.
+  `qemu-system-x86_64 -cdrom <iso>`.
 
 ---
 
