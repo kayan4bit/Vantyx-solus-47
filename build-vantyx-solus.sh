@@ -106,10 +106,20 @@ log "starting the container (the build takes 30-90 minutes on typical hardware)"
     bash /src/docker-build-iso.sh
 
 log "build complete"
-log "result ISO:    ${OUTDIR}/VANTYX-SOLUS-47-x86_64.iso"
-log "checksum:      ${OUTDIR}/VANTYX-SOLUS-47-x86_64.iso.sha256"
+if [[ "${VANTYX_DESKTOP:-gnome}" == "gnome" ]]; then
+    EXPECTED_ISO="VANTYX-SOLUS-47-GNOME-x86_64.iso"
+else
+    EXPECTED_ISO="VANTYX-SOLUS-47-x86_64.iso"
+fi
+log "result ISO:    ${OUTDIR}/${EXPECTED_ISO}"
+log "checksum:      ${OUTDIR}/${EXPECTED_ISO}.sha256"
 log "rootfs report: ${OUTDIR}/rootfs-report.txt"
-log "base ISO cache (reused on re-runs): ${OUTDIR}/Solus-Xfce-Release-2026-04-18.iso"
+if [[ "${VANTYX_DESKTOP:-gnome}" == "gnome" ]]; then
+    BASE_CACHE="Solus-GNOME-Release-2026-04-18.iso"
+else
+    BASE_CACHE="Solus-Xfce-Release-2026-04-18.iso"
+fi
+log "base ISO cache (reused on re-runs): ${OUTDIR}/${BASE_CACHE}"
 log ""
 log "write to USB (WSL, adjust sdX!):"
 log "  dd if=${OUTDIR}/VANTYX-SOLUS-47-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=direct"
