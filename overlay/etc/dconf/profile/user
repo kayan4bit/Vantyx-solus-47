@@ -1,0 +1,12 @@
+# VANTYX LINUX 47 (Solus Edition) - the USER dconf profile.
+#
+# Canonical GNOME content: the per-user database first, then the local
+# system database (source of the VANTYX defaults in
+# /etc/dconf/db/local.d/00-vantyx). Users keep full control: any value
+# they set themselves overrides the system default.
+#
+# The gnome module MERGES this into an existing /etc/dconf/profile/user
+# (it only appends the missing system-db:local line); when the distro
+# already ships its own profile the kit never drops distro lines.
+user-db:user
+system-db:local

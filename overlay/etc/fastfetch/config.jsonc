@@ -1,0 +1,51 @@
+// VANTYX LINUX 47 (Solus Edition) - system-wide fastfetch config.
+//
+// Installed as /etc/fastfetch/config.jsonc - THE system-wide fallback
+// fastfetch actually reads (search order: $FASTFETCH_CONFIG /
+// --config, then ~/.config/fastfetch/config.* , then /etc/fastfetch/).
+// fastfetch does NOT honor XDG_CONFIG_DIRS, so /etc/xdg/fastfetch would
+// be silently ignored - this file lives at the verified path.
+//
+// BUGFIX 2026-11-27 (user report "fastfetch config ain't workin"): the
+// kit previously shipped this file at /etc/xdg/fastfetch/ (never read
+// by fastfetch) and no engine module installed it at all. It now ships
+// at /etc/fastfetch/ and the branding module installs it.
+//
+// Reliability notes (user feedback round 2: the previous config rendered
+// a PNG "file" logo which depends on sixel/kitty/chafa support inside
+// the terminal - in plain VTE terminals fastfetch failed or printed
+// nothing). This config is BULLETPROOF:
+//   - no "logo" object at all: fastfetch renders its builtin ASCII art,
+//     which works in EVERY terminal;
+//   - display.color uses ANSI color NAMES (not hex);
+//   - modules list only stable, always-present detectors; "packages"
+//     auto-detects eopkg on Solus.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "blue",
+      "title": "white"
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "terminal",
+    "cpu",
+    "memory",
+    "disk",
+    "separator",
+    { "type": "colors", "paddingLeft": 2, "symbol": "circle" }
+  ]
+}

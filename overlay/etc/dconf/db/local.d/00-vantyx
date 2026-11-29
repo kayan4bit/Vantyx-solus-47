@@ -1,0 +1,31 @@
+# VANTYX LINUX 47 (Solus Edition) - GNOME system defaults (dconf).
+#
+# Installed as /etc/dconf/db/local.d/00-vantyx and compiled into the
+# system "local" database by `dconf update` (the gnome module runs it).
+# This is the official GNOME "system defaults" cascade: every user can
+# still override any value from Settings / Tweaks; nothing is locked.
+#
+# GNOME Shell itself stays COMPLETELY stock - only default VALUES for
+# the same assets the Xfce flavor ships (Papirus icons, Vantyx-Pointer
+cursor, Vantyx-Glass GTK theme, the Abyss wallpaper) plus the dark
+color-scheme preference of the VANTYX design system.
+[org/gnome/desktop/wm/preferences]
+# Show minimize, maximize and close buttons on GNOME window titlebars.
+button-layout=':minimize,maximize,close'
+
+[org/gnome/desktop/interface]
+icon-theme='Papirus'
+cursor-theme='Vantyx-Pointer'
+gtk-theme='Vantyx-Glass'
+font-name='Noto Sans 10'
+monospace-font-name='Hack 10'
+color-scheme='prefer-dark'
+cursor-size=24
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/vantyx/abyss-2560x1440.png'
+picture-uri-dark='file:///usr/share/backgrounds/vantyx/abyss-2560x1440.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/vantyx/abyss-2560x1440.png'

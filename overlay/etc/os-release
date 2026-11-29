@@ -1,0 +1,11 @@
+NAME="VANTYX LINUX"
+VERSION="47 (Solus Edition)"
+ID=vantyx
+ID_LIKE=solus
+VERSION_ID=47
+PRETTY_NAME="VANTYX LINUX 47 (Solus Edition)"
+ANSI_COLOR="0;34"
+HOME_URL="https://getsol.us"
+SUPPORT_URL="https://help.getsol.us"
+BUG_REPORT_URL="https://bugs.getsol.us"
+LOGO=vantyx-logo

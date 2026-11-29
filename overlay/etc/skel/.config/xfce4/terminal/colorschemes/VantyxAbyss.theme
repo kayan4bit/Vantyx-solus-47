@@ -1,0 +1,16 @@
+; VANTYX LINUX 47 (Solus Edition) - xfce4-terminal color preset
+;
+; Format (terminal 1.x colorschemes): [Scheme] with Name, ColorForeground,
+; ColorBackground, ColorCursor, ColorBold and ColorPalette (16 colors,
+; semicolon separated). The file is selectable in the terminal
+; Preferences -> Colors -> Presets dropdown; the same values are also
+; pre-applied system-wide via the xfce4-terminal xfconf channel
+; (etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml).
+
+[Scheme]
+Name=Vantyx Abyss
+ColorForeground=#f4f5f7
+ColorBackground=#0d0f14
+ColorCursor=#77a9ff
+ColorBold=#b9bec8
+ColorPalette=#0d0f14;#ff5f57;#28c840;#febc2e;#77a9ff;#c792ea;#56c8f0;#b9bec8;#2a2e37;#ff837d;#4fdc61;#ffd05a;#9cc1ff;#dbb2f3;#83d8f7;#f4f5f7

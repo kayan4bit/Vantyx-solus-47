@@ -1,0 +1,16 @@
+# VANTYX LINUX 47 (Solus Edition) - GDM greeter defaults (dconf).
+#
+# Installed as /etc/dconf/db/gdm.d/00-vantyx-greeter and compiled into
+# the system "gdm" database by `dconf update` (the gnome module runs
+# it). Applies the same VANTYX assets to the LOGIN SCREEN (the GNOME
+# equivalent of the lightdm greeter theming in the Xfce flavor):
+# the Abyss wallpaper behind the greeter + the shared icon/cursor set.
+[org/gnome/desktop/interface]
+icon-theme='Papirus'
+cursor-theme='Vantyx-Pointer'
+cursor-size=24
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/vantyx/abyss-2560x1440.png'
+picture-uri-dark='file:///usr/share/backgrounds/vantyx/abyss-2560x1440.png'
+picture-options='zoom'

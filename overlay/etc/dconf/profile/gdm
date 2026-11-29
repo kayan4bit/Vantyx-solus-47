@@ -1,0 +1,10 @@
+# VANTYX LINUX 47 (Solus Edition) - the GDM (login screen) dconf profile.
+#
+# Canonical GDM content (as shipped by gdm itself on most distros):
+# the gdm user database, the local system database carrying the VANTYX
+# greeter defaults (/etc/dconf/db/gdm.d/00-vantyx-greeter), and gdm's
+# own vendor defaults. The gnome module only installs this file when
+# gdm did not ship one - an existing profile is never overwritten.
+user-db:gdm
+system-db:gdm
+file-db:/usr/share/gdm/greeter-dconf-defaults
