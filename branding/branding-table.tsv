@@ -1,0 +1,38 @@
+# VANTYX LINUX 47 (Solus Edition) - application branding table.
+#
+# Format (tab separated, '#' comments allowed):
+#   ids          candidate .desktop basenames, '|' separated - the first
+#                one found in /usr/share/applications wins; the override
+#                keeps the SAME basename (XDG lookup is per basename and
+#                /usr/local/share/applications takes precedence over
+#                /usr/share/applications in the default
+#                XDG_DATA_DIRS=/usr/local/share:/usr/share order)
+#   name         the VANTYX display name (Name= in the override)
+#   generic      GenericName= (localized GenericName[] entries are
+#                dropped so the VANTYX name always wins)
+#   icon         the icon name (VANTYX icons in /usr/share/icons/hicolor)
+#   comment      Comment= line
+#   hide         1 = NoDisplay=true (menu clutter removal), 0 = visible
+#
+# SAFETY CONTRACT (mission rule 2): executables, Exec lines, MimeType
+# registrations, package files and eopkg ownership are NEVER touched -
+# only override .desktop files are written to /usr/local/share/applications.
+ids	name	generic	icon	comment	hide
+thunar|Thunar	VANTYX Files	File Manager	vantyx-files	Browse and organize your files	0
+xfce4-terminal	VANTYX Terminal	Terminal Emulator	vantyx-terminal	VANTYX command line	0
+xfce4-appfinder	VANTYX Launcher	Application Launcher	vantyx-launcher	Find and launch applications	0
+xfce4-settings-manager	VANTYX Settings	Settings Manager	vantyx-settings	Configure your system	0
+mousepad	VANTYX Text	Text Editor	vantyx-text	Edit text files	0
+ristretto	VANTYX Viewer	Image Viewer	vantyx-viewer	View your images	0
+parole	VANTYX Media	Media Player	vantyx-media	Play videos and music	0
+xfce4-power-manager	VANTYX Power	Power Manager	vantyx-power	Manage power and battery	0
+xfce4-about	About VANTYX	System Information	vantyx-about	About VANTYX LINUX 47	0
+xfce4-settings-editor	VANTYX Settings Editor	Settings Editor	vantyx-settings	Advanced xfconf editor	1
+xfce4-mime-helper	VANTYX Default Applications	Default Applications	vantyx-settings	Choose default applications	1
+xfce4-panel-properties	VANTYX Panel Preferences	Panel Preferences	vantyx-settings	Customize the VANTYX dock	1
+org.gnome.Nautilus|nautilus	VANTYX Files	File Manager	vantyx-files	Browse and organize your files	0
+org.gnome.Ptyxis|ptyxis	VANTYX Terminal	Terminal Emulator	vantyx-terminal	VANTYX command line	0
+org.gnome.Settings|gnome-control-center	VANTYX Settings	Settings Manager	vantyx-settings	Configure your system	0
+org.gnome.Software|gnome-software	VANTYX Software	Software Center	vantyx-launcher	Install and manage applications	0
+org.gnome.TextEditor|gnome-text-editor	VANTYX Text	Text Editor	vantyx-text	Edit text files	0
+org.gnome.SystemMonitor|gnome-system-monitor	VANTYX Info	System Information	vantyx-about	About this VANTYX system	0

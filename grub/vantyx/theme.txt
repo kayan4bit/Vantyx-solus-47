@@ -1,0 +1,73 @@
+# =============================================================================
+# VANTYX LINUX 47 (Solus Edition) - GRUB gfxmenu theme.
+#
+# Every property name below was verified against the GRUB 2.12 gfxmenu
+# sources (theme_loader.c / gui_list.c / gui_label.c / gui_progress_bar.c):
+#   - top-level: desktop-image, title-text, title-font, title-color
+#   - boot_menu component: item_font, selected_item_font, item_color,
+#     selected_item_color, item_height, item_spacing, item_icon_space,
+#     item_padding
+#   - label component: text, font, color, align
+#   - progress_bar component: bg_color, fg_color, border_color
+# Component types must be exactly boot_menu / label / progress_bar
+# (unknown types abort theme loading).
+#
+# Font strategy: "Vantyx Dot 16" (the shipped vantyx-dot.pf2, a 95-glyph
+# dot-matrix font).  GRUB's 05_debian_theme-style mkconfig snippet
+# loadfonts every *.pf2 in the theme directory; if the host distro does
+# not, grub_font_get falls back to the last loaded font (unicode.pf2),
+# so the menu text always renders.
+#
+# Safety: this theme changes APPEARANCE ONLY.  Boot entries, timeout
+# behavior, recovery and other-OS entries come from the host's
+# grub.cfg, which is regenerated unmodified except for GRUB_THEME.
+# =============================================================================
+
+desktop-image: "vantyx-grub-bg.png"
+title-text: "VANTYX LINUX 47"
+title-font: "Vantyx Dot 16"
+title-color: "#f4f5f7"
+
++ label {
+    text = "Solus Edition - press Enter to boot"
+    font = "Vantyx Dot 16"
+    color = "#77a9ff"
+    left = 0%
+    top = 26%
+    width = 100%
+    align = "center"
+}
+
++ boot_menu {
+    left = 25%
+    top = 36%
+    width = 50%
+    item_font = "Vantyx Dot 16"
+    selected_item_font = "Vantyx Dot 16"
+    item_color = "#b9bec8"
+    selected_item_color = "#77a9ff"
+    item_height = 21
+    item_spacing = 12
+    item_icon_space = 0
+    item_padding = 0
+}
+
++ progress_bar {
+    left = 25%
+    top = 88%
+    width = 50%
+    height = 8
+    border_color = "#3b6fd4"
+    bg_color = "#14161b"
+    fg_color = "#77a9ff"
+}
+
++ label {
+    text = "eopkg rolling release"
+    font = "Vantyx Dot 16"
+    color = "#5a616d"
+    left = 0%
+    top = 92%
+    width = 100%
+    align = "center"
+}
