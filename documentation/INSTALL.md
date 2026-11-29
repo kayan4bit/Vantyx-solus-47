@@ -44,7 +44,8 @@ bash engine/vantyx doctor
 ```
 
 Confirms: Solus detected, desktop stack detected (GNOME / Xfce / both),
-disk space for the GNOME install, eopkg repo
+python3 available (eopkg ships it), plymouth script plugin present,
+grub2-mkconfig available, disk space for the GNOME install, eopkg repo
 index state. Every missing piece is reported with the exact fix.
 
 ### Step 1 — the transformation (root)
