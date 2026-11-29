@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Vantyx-Glass
+Comment=VANTYX LINUX 47 Liquid Glass theme (dark)
+Encoding=UTF-8
+GtkTheme=Vantyx-Glass
+MetacityTheme=Vantyx-Glass
+IconTheme=Papirus
+CursorTheme=Vantyx-Pointer
+ButtonOrder=platform

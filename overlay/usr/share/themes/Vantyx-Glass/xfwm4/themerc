@@ -1,0 +1,39 @@
+# VANTYX LINUX 47 (Solus Edition) - Vantyx-Glass xfwm4 theme configuration.
+#
+# The pixmap matrix (60 PNG files: 6 side tiles, 8 corners, 10 title
+# segments, 36 traffic-light buttons) is generated at BUILD time by
+# assets/generate-theme.py and staged into this directory by
+# scripts/stage-assets.sh; this tree intentionally ships no binaries.
+#
+# Palette (documentation/DESIGN-SYSTEM.md):
+#   OBSIDIAN #090A0D   GRAPHITE #14161B   TITANIUM #B9BEC8
+#   FROST    #F4F5F7   ELECTRIC #77A9FF
+#
+# Window anatomy: macOS traffic lights (close/hide/maximize, button
+# layout "CHM|") on the left, full-width liquid-glass title (28px, with
+# a 1px top highlight), 4px translucent graphite border, 10px rounded
+# top corners, 6px rounded bottom corners, soft obsidian drop shadow.
+
+# --- title text -----------------------------------------------------------
+active_text_color=#F4F5F7
+active_text_shadow_color=#090A0D
+inactive_text_color=#B9BEC8
+inactive_text_shadow_color=#090A0D
+
+# --- button/title layout ---------------------------------------------------
+button_offset=0
+button_spacing=4
+full_width_title=true
+maximized_offset=0
+title_horizontal_offset=4
+title_vertical_offset_active=1
+title_vertical_offset_inactive=1
+title_shadow_active=false
+title_shadow_inactive=false
+
+# --- compositor shadow -----------------------------------------------------
+shadow_delta_height=6
+shadow_delta_width=-8
+shadow_delta_x=-8
+shadow_delta_y=-10
+shadow_opacity=45

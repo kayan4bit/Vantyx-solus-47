@@ -1,0 +1,243 @@
+/*
+ * Vantyx-Glass - "Liquid Glass" GTK4 theme (trimmed compatible subset)
+ * VANTYX LINUX 47 (Solus Edition)
+ *
+ * Same tokens and surface language as gtk-3.0/gtk.css, restricted to
+ * GTK4-appropriate widget-level selectors (no widget_class, no url()
+ * assets, no @import).  Literal color values are used instead of
+ * @define-color so nothing depends on at-rule support.
+ *
+ * Palette tokens (documentation/DESIGN-SYSTEM.md):
+ *   OBSIDIAN #090A0D  GRAPHITE #14161B  TITANIUM #B9BEC8
+ *   FROST    #F4F5F7  ELECTRIC #77A9FF  ELECTRIC_DEEP #3B6FD4
+ *   SILVER   #E9EBEF
+ */
+
+/* --- windows, text and selections --- */
+window { background-color: #14161B; color: #F4F5F7; }
+
+selection { background-color: #77A9FF; color: #090A0D; }
+
+label { color: #F4F5F7; }
+
+/* --- buttons: translucent glass, ELECTRIC accent when active --- */
+button {
+  min-height: 24px;
+  min-width: 16px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(26, 29, 36, 0.92);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.04) 0%,
+                   rgba(255, 255, 255, 0.00) 45%,
+                   rgba(9, 10, 13, 0.08) 100%);
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.06);
+  color: #F4F5F7;
+  transition: all 120ms ease-out;
+}
+
+button:hover {
+  background-color: rgba(38, 42, 52, 0.95);
+  border-color: rgba(119, 169, 255, 0.55);
+}
+
+button:active, button:checked {
+  background-color: #77A9FF;
+  background-image: none;
+  border-color: #77A9FF;
+  color: #090A0D;
+}
+
+button:disabled { opacity: 0.5; }
+
+button.flat { background-color: transparent; background-image: none; border-color: transparent; box-shadow: none; }
+
+button.flat:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+button.suggested-action { background-color: #77A9FF; color: #090A0D; border-color: #77A9FF; }
+
+button.destructive-action { background-color: #FF5F57; color: #090A0D; border-color: #FF5F57; }
+
+/* mac-like traffic-light hint for headerbar window controls */
+button.titlebutton {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0px;
+  border-radius: 9999px;
+  background-image: none;
+  box-shadow: none;
+}
+
+button.titlebutton.close {
+  background-color: #FF5F57;
+  color: rgba(255, 255, 255, 0.92);
+  border-color: rgba(9, 10, 13, 0.30);
+}
+
+/* --- entries: OBSIDIAN wells with an ELECTRIC focus ring --- */
+entry {
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background-color: #090A0D;
+  color: #F4F5F7;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0px 1px 2px rgba(9, 10, 13, 0.55);
+  transition: all 120ms ease-out;
+}
+
+entry:focus {
+  border-color: #77A9FF;
+  box-shadow: 0px 0px 0px 2px rgba(119, 169, 255, 0.30);
+}
+
+entry:disabled { opacity: 0.5; }
+
+entry selection { background-color: #77A9FF; color: #090A0D; }
+
+/* --- headerbars --- */
+headerbar {
+  min-height: 34px;
+  padding: 3px 8px;
+  background-color: rgba(13, 15, 19, 0.90);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.06) 0%,
+                   rgba(255, 255, 255, 0.01) 50%,
+                   rgba(9, 10, 13, 0.05) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px 10px 0px 0px;
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.08);
+  color: #F4F5F7;
+}
+
+headerbar .title, windowtitle { font-weight: 700; color: #F4F5F7; }
+
+headerbar .subtitle { color: #B9BEC8; }
+
+headerbar:backdrop .title { color: #B9BEC8; }
+
+/* --- menus, popovers, tooltips: the glass overlay class --- */
+menu {
+  background-color: rgba(20, 22, 27, 0.88);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(255, 255, 255, 0.02) 40%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 6px;
+  color: #F4F5F7;
+}
+
+menu menuitem { border-radius: 6px; padding: 5px 8px; color: #F4F5F7; }
+
+menu menuitem:hover { background-color: rgba(119, 169, 255, 0.25); }
+
+menu menuitem:disabled { color: rgba(185, 190, 200, 0.45); }
+
+popover.background {
+  background-color: rgba(20, 22, 27, 0.88);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(255, 255, 255, 0.02) 40%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 4px;
+  color: #F4F5F7;
+}
+
+modelbutton { min-height: 24px; padding: 4px 10px; border-radius: 6px; background-color: transparent; color: #F4F5F7; }
+
+modelbutton:hover { background-color: rgba(119, 169, 255, 0.25); }
+
+/* tooltips: same glass fill, 8px radius per DESIGN-SYSTEM */
+tooltip, tooltip.background {
+  background-color: rgba(20, 22, 27, 0.88);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  padding: 4px 8px;
+}
+
+/* --- scrollbars, notebooks, lists --- */
+scrollbar { background-color: transparent; }
+
+scrollbar trough { background-color: rgba(9, 10, 13, 0.28); border: none; border-radius: 4px; }
+
+scrollbar slider { min-width: 8px; min-height: 8px; border-radius: 4px; background-color: rgba(185, 190, 200, 0.30); }
+
+scrollbar slider:hover { background-color: #77A9FF; }
+
+notebook tab {
+  border-radius: 8px 8px 0px 0px;
+  padding: 4px 14px;
+  margin: 2px 2px 0px 2px;
+  color: #B9BEC8;
+}
+
+notebook tab:hover { color: #F4F5F7; background-color: rgba(119, 169, 255, 0.08); }
+
+notebook tab:checked {
+  background-color: rgba(26, 29, 36, 0.92);
+  color: #F4F5F7;
+  box-shadow: inset 0px -2px 0px 0px #77A9FF;
+}
+
+treeview { color: #F4F5F7; }
+
+treeview:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+treeview:selected { background-color: #77A9FF; color: #090A0D; }
+
+list row { border-radius: 6px; padding: 2px 6px; color: #F4F5F7; }
+
+list row:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+list row:selected { background-color: #77A9FF; color: #090A0D; }
+
+/* --- switches, checks, progress bars --- */
+switch {
+  min-width: 44px;
+  min-height: 24px;
+  border-radius: 9999px;
+  background-color: rgba(9, 10, 13, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+switch:checked { background-color: #77A9FF; border-color: #77A9FF; }
+
+switch:disabled { opacity: 0.5; }
+
+switch slider { min-width: 20px; min-height: 20px; margin: 1px; border-radius: 9999px; background-color: #F4F5F7; }
+
+check, radio {
+  min-width: 14px;
+  min-height: 14px;
+  margin: 2px;
+  border-radius: 4px;
+  background-color: #090A0D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #090A0D;
+}
+
+radio { border-radius: 9999px; }
+
+check:checked, radio:checked { background-color: #77A9FF; border-color: #77A9FF; color: #090A0D; }
+
+check:disabled, radio:disabled { opacity: 0.5; }
+
+progressbar trough { background-color: rgba(9, 10, 13, 0.55); border: none; border-radius: 6px; min-height: 6px; }
+
+progressbar progress { background-color: #77A9FF; border: none; border-radius: 6px; min-height: 6px; }
+
+/* --- comboboxes and separators --- */
+combobox arrow { color: #B9BEC8; }
+combobox arrow:hover { color: #77A9FF; }
+
+separator { background-color: rgba(185, 190, 200, 0.12); min-width: 1px; min-height: 1px; }
+
+/* end of Vantyx-Glass gtk-4.0/gtk.css */
