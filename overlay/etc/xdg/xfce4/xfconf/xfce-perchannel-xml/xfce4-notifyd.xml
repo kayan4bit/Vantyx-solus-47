@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - xfce4-notifyd channel (notifications).
+
+  Verified against upstream xfce4-notifyd sources (fetched 2026-11-26):
+    - the daemon binds "xfce4-notifyd" xfconf channel keys:
+        /notify-location  (enum, stored as the string NICK - see
+                          common/xfce-notify-common.h enum order:
+                          top-left, bottom-left, top-right, bottom-right,
+                          top-center, bottom-center)
+        /initial-opacity  (double 0..1)
+        /do-fadeout       (bool)
+        /do-slideout      (bool)
+        /do-not-disturb   (bool)
+    - enum values MUST be string nicks because the daemon reads them via
+      xfconf_channel_get_string + enum_value_from_nick (verified in
+      xfce-notify-daemon.c load_config, default branch of the switch).
+
+  Look: macOS-style banners at the top-right with a soft fade-out.
+-->
+<channel name="xfce4-notifyd" version="1.0">
+  <property name="notify-location" type="string" value="top-right"/>
+  <property name="initial-opacity" type="double" value="0.85"/>
+  <property name="do-fadeout" type="bool" value="true"/>
+  <property name="do-slideout" type="bool" value="true"/>
+  <property name="do-not-disturb" type="bool" value="false"/>
+</channel>

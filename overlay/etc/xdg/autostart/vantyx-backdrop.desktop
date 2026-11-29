@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VANTYX Wallpaper Seed
+Comment=Set the VANTYX wallpaper for the connected display
+Exec=/usr/share/vantyx/set-backdrop.sh
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

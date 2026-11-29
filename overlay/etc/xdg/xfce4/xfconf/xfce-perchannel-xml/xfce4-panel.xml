@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - the VANTYX dock (single bottom panel).
+
+  Layout: ONE panel (id 1), 48px tall, full width, centered at the bottom
+  edge (XfceScreenPosition S = 11 = bottom-center, verified against
+  libxfce4panel-enums.h). Left to right:
+    plugin-1  whiskermenu  (VANTYX logo launcher)
+    plugin-2  tasklist     (window buttons, grouped, no labels)
+    plugin-3  separator    (expand=true: pushes the rest to the right)
+    plugin-4  systray      (status area)
+    plugin-5  clock        (digital, "%a %e %b  %H:%M")
+
+  Structure (verified against xfce4-panel panel-application.c and the
+  xfconf XML backend parser):
+  * /panels is an ARRAY of panel ids; its <value> children carry the ids.
+    Named child properties under the same <property> element become
+    /panels/panel-<id>/... branches.
+  * /panels/panel-1/plugin-ids is the ordered ARRAY of plugin unique ids
+    (order = left-to-right on the panel).
+  * /plugins/plugin-<id> holds each plugin's provider name and settings.
+    Plugin ids must be >= 1 (panel-application.c: unique_id < 1 invalid).
+  * Panel background/appearance keys are deliberately NOT set here: the
+    GTK theme paints #xfce4-panel as glass (rgba(20,22,27,0.80)) in
+    Vantyx-Glass/gtk-3.0/gtk.css.
+  * length-adjust=false keeps the dock at a fixed 100% width.
+-->
+<channel name="xfce4-panel" version="1.0">
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=11;x=0;y=0"/>
+      <property name="size" type="int" value="48"/>
+      <property name="length" type="int" value="100"/>
+      <property name="length-adjust" type="bool" value="false"/>
+      <property name="autohide-behavior" type="int" value="0"/>
+      <property name="span-monitors" type="bool" value="false"/>
+      <property name="nrows" type="int" value="1"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu">
+      <property name="button-icon" type="string" value="vantyx-logo"/>
+      <property name="show-button-title" type="bool" value="false"/>
+      <property name="show-button-icon" type="bool" value="true"/>
+      <property name="button-title" type="string" value=""/>
+    </property>
+    <property name="plugin-2" type="string" value="tasklist">
+      <property name="grouping" type="bool" value="true"/>
+      <!-- modern window-buttons plugin spells it "show-labels"
+           (older releases: "show-label"); harmless if ignored -->
+      <property name="show-labels" type="bool" value="false"/>
+    </property>
+    <property name="plugin-3" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="int" value="0"/>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="clock">
+      <property name="mode" type="int" value="2"/>
+      <property name="digital-format" type="string" value="%a %e %b  %H:%M"/>
+      <property name="show-frame" type="bool" value="false"/>
+    </property>
+  </property>
+</channel>

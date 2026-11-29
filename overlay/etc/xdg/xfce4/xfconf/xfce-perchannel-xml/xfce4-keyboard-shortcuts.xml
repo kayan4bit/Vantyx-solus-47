@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - keyboard shortcuts channel.
+
+  Standard Xfce "xfce4-keyboard-shortcuts" channel layout:
+    /commands/custom/<ACCELERATOR> = command
+
+  Two additive shortcuts only (existing user shortcuts are untouched;
+  this channel file is merged with per-user settings at login):
+    Super_L              opens the Whisker menu (xfce4-popup-whiskermenu
+                          ships with the whiskermenu plugin) - the
+                          macOS- Launchpad-style app launcher key
+    Ctrl+Alt+T           opens the VANTYX Terminal
+-->
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="custom" type="empty">
+      <property name="Super_L" type="string" value="xfce4-popup-whiskermenu"/>
+      <property name="&lt;Primary&gt;&lt;Alt&gt;t" type="string" value="xfce4-terminal"/>
+    </property>
+  </property>
+</channel>

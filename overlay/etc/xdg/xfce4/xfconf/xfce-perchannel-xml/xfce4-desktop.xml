@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - desktop channel (xfdesktop backdrops).
+
+  Modern xfdesktop keys the backdrop per monitor CONNECTOR NAME:
+    /backdrop/screen0/monitor<CONNECTOR>/workspace0/
+      last-image    wallpaper file
+      image-show    draw the wallpaper at all
+      image-style   5 = XfceBackdropImageStyle ZOOMED
+                    (fills the screen, keeps aspect ratio)
+
+  This static file covers the common connector names (eDP-1, HDMI-1/2,
+  DP-1/2, VGA-1, Virtual-1) as FALLBACK coverage.  The real connector is
+  detected at login by /etc/xdg/autostart/vantyx-backdrop.desktop, which
+  runs /usr/share/vantyx/set-backdrop.sh (xrandr + xfconf-query); the
+  desktop repaints on the xfconf property-changed signal.
+
+  brightness=0 and saturation=0 keep the backdrop filters neutral
+  (placed at the channel root; the per-connector set is exactly the
+  three keys above).
+-->
+<channel name="xfce4-desktop" version="1.0">
+  <property name="brightness" type="int" value="0"/>
+  <property name="saturation" type="int" value="0"/>
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitoreDP-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorHDMI-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorHDMI-2" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorDP-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorDP-2" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorVGA-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+      <property name="monitorVirtual-1" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/vantyx/abyss-2560x1440.png"/>
+          <property name="image-show" type="bool" value="true"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
