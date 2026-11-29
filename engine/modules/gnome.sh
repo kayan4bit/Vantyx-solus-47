@@ -33,7 +33,8 @@
 # class of failure behind a boot into a black screen with only a
 # cursor).  On a staged root (--root, the ISO remaster) the eopkg and
 # extension steps are skipped: the GNOME ISO already carries the stack
-# and has no user to install extensions for.
+# and has no user to install extensions for. Extensions are instead
+# installed system-wide into the staged root, if downloads are available.
 # =============================================================================
 # shellcheck shell=bash
 
@@ -241,6 +242,13 @@ vx_gnome_session_gate() {
     [[ -e "${ROOT}/usr/share/wayland-sessions/gnome.desktop" ]] \
         || problems=$((problems + 1))
     [[ -x "${ROOT}/usr/bin/gnome-session" ]] || problems=$((problems + 1))
+    if [[ ! -e "${ROOT}/usr/lib/systemd/system/gdm.service" \
+          && ! -e "${ROOT}/lib/systemd/system/gdm.service" ]]; then
+        problems=$((problems + 1))
+    fi
+    if [[ ! -x "${ROOT}/usr/bin/gdm" && ! -x "${ROOT}/usr/sbin/gdm" ]]; then
+        problems=$((problems + 1))
+    fi
     if (( problems > 0 )); then
         err "gnome: session gate FAILED: gnome session files are missing"
         err "gnome:   need /usr/share/wayland-sessions/gnome.desktop + gnome-session"
@@ -487,11 +495,65 @@ vx_gnome_user_gsettings() { # <user> <gsettings args...>
     fi
 }
 
-vx_mod_gnome_extensions() {
-    (( LIVE_MODE == 0 )) || {
-        log "gnome: staged root - the curated extensions are skipped (no user home; install them on the running system)"
+# Install extensions into a remastered ISO root, system-wide.  This path is
+# optional/network-dependent; failures warn and leave the ISO bootable.
+vx_mod_gnome_extensions_staged() {
+    local shell_version dest uuid rc installed=0
+    shell_version="$(chroot "${ROOT}" /usr/bin/gnome-shell --version 2>/dev/null | awk '{print $NF}' || true)"
+    if [[ -z "${shell_version}" ]]; then
+        warn "gnome: staged root cannot report GNOME Shell version - extension downloads skipped"
         return 0
-    }
+    fi
+    dest="${ROOT}/usr/share/gnome-shell/extensions"
+    vx_ensure_dir "${dest}"
+    log "gnome: staged extension install for GNOME Shell ${shell_version}"
+    for uuid in "${VX_GNOME_EXTENSIONS[@]}"; do
+        if [[ "${DRY_RUN}" == "1" ]]; then
+            log "(dry-run) system-wide install extension ${uuid}"
+            installed=$((installed + 1))
+            continue
+        fi
+        rc=0
+        python3 "${KIT_DIR}/engine/lib/ego-install.py" \
+            --uuid "${uuid}" --shell-version "${shell_version}" \
+            --dest "${dest}" || rc=$?
+        if (( rc != 0 )); then
+            warn "gnome: staged extension ${uuid} skipped (installer rc=${rc}); ISO remains bootable)"
+            continue
+        fi
+        if [[ -d "${dest}/${uuid}/schemas" ]] && command -v glib-compile-schemas >/dev/null 2>&1; then
+            glib-compile-schemas "${dest}/${uuid}/schemas" 2>/dev/null || true
+        fi
+        installed=$((installed + 1))
+    done
+    if (( installed == 0 )); then
+        warn "gnome: no staged extensions installed (network/version compatibility); install later via Extension Manager"
+        return 0
+    fi
+    local list="" x
+    for x in "${VX_GNOME_EXTENSIONS[@]}"; do
+        [[ -d "${dest}/${x}" ]] || continue
+        [[ -n "${list}" ]] && list+=", "
+        list+="'${x}'"
+    done
+    if [[ -n "${list}" && "${DRY_RUN}" != "1" ]]; then
+        printf '[org/gnome/shell]\nenabled-extensions=[%s]\n' "${list}" \
+            | vx_write_file "${ROOT}/etc/dconf/db/local.d/20-vantyx-extensions" 0644 gnome
+        if [[ -x "${ROOT}/usr/bin/dconf" ]]; then
+            chroot "${ROOT}" /usr/bin/dconf update >/dev/null 2>&1 \
+                || warn "gnome: staged dconf update for extensions failed (run dconf update after install)"
+        fi
+    fi
+    ok "gnome: staged ${installed}/${#VX_GNOME_EXTENSIONS[@]} extension(s) installed system-wide"
+    return 0
+}
+
+
+vx_mod_gnome_extensions() {
+    if (( LIVE_MODE == 1 )); then
+        vx_mod_gnome_extensions_staged
+        return $?
+    fi
 
     local user
     user="$(vx_gnome_graphical_user)"
@@ -662,6 +724,8 @@ vx_mod_gnome_validate() {
         || { err "gnome: dconf defaults do not select the Vantyx-Pointer cursor"; problems=$((problems + 1)); }
     grep -q "gtk-theme='Vantyx-Glass'" "${ROOT}/etc/dconf/db/local.d/00-vantyx" 2>/dev/null \
         || { err "gnome: dconf defaults do not select the Vantyx-Glass GTK theme"; problems=$((problems + 1)); }
+    grep -q "button-layout=':minimize,maximize,close'" "${ROOT}/etc/dconf/db/local.d/00-vantyx" 2>/dev/null \
+        || { err "gnome: dconf defaults do not enable minimize/maximize/close titlebar buttons"; problems=$((problems + 1)); }
     grep -q "abyss-2560x1440.png" "${ROOT}/etc/dconf/db/local.d/00-vantyx" 2>/dev/null \
         || { err "gnome: dconf defaults do not set the Abyss wallpaper"; problems=$((problems + 1)); }
     grep -q "abyss-2560x1440.png" "${ROOT}/etc/dconf/db/gdm.d/00-vantyx-greeter" 2>/dev/null \

@@ -124,6 +124,13 @@ def main():
                 % (meta.get("uuid"), uuid))
         staging = os.path.join(tmp, "out")
         os.makedirs(staging)
+        # Reject zip-slip paths before extraction; only members that resolve
+        # inside the temporary staging directory are accepted.
+        stage_real = os.path.realpath(staging)
+        for member in zf.infolist():
+            target = os.path.realpath(os.path.join(staging, member.filename))
+            if target != stage_real and not target.startswith(stage_real + os.sep):
+                die(4, "unsafe archive path rejected: %s" % member.filename)
         zf.extractall(staging)
         if os.path.isdir(dest):
             shutil.rmtree(dest)
