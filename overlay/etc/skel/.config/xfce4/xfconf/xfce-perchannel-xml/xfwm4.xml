@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - xfwm4 window manager channel.
+
+  Verified keys only (GROUND-TRUTH.md "xfwm4 channel"):
+    /general/theme            window decoration theme (Vantyx-Glass; the
+                              xfwm4 pixmaps live under
+                              /usr/share/themes/Vantyx-Glass/xfwm4/)
+    /general/use_compositing  compositing on (needed for the translucent
+                              Liquid Glass frame and panel)
+    /general/button_layout    "O|SHMC" = the stock Xfce/Solus layout:
+                              menu on the left; shade, minimize, maximize
+                              and close on the right of the separator
+    /general/show_app_icon    false (upstream xfwm4 default; the menu
+                              button keeps the plain glyph)
+    /general/title_font       window title typeface
+    /general/wrap_workspaces  wrap around when switching workspaces
+-->
+<channel name="xfwm4" version="1.0">
+  <property name="general" type="empty">
+    <property name="theme" type="string" value="Vantyx-Glass"/>
+    <property name="use_compositing" type="bool" value="true"/>
+    <property name="button_layout" type="string" value="O|SHMC"/>
+    <property name="show_app_icon" type="bool" value="false"/>
+    <property name="title_font" type="string" value="Noto Sans Bold 10"/>
+    <property name="wrap_workspaces" type="bool" value="true"/>
+  </property>
+</channel>

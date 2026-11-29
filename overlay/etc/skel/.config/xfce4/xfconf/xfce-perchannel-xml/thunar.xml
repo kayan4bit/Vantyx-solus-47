@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - Thunar file manager channel.
+
+  Verified against upstream thunar-preferences.c (fetched 2026-11-26):
+  the channel is "thunar" and keys are FLAT ("/misc-folders-first").
+  Only appearance-affecting keys that Thunar 4.18/4.20 actually define
+  are set; the whole window chrome comes from the Vantyx-Glass GTK theme
+  and the VANTYX icon set.
+
+  Look: compact symbolic side pane, small toolbar icons, folders first
+  (Finder-like ordering).
+-->
+<channel name="thunar" version="1.0">
+  <property name="misc-folders-first" type="bool" value="true"/>
+  <property name="misc-small-toolbar-icons" type="bool" value="true"/>
+  <property name="misc-symbolic-icons-in-sidepane" type="bool" value="true"/>
+  <property name="misc-full-path-in-tab-title" type="bool" value="true"/>
+</channel>

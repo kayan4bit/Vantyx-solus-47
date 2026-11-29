@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - power manager channel.
+
+  The "screen not working / blanking" fix for the live session and the
+  installed system (GROUND-TRUTH.md "xfce4-power-manager channel keys",
+  common/xfpm-config.h):
+    /dpms-enabled                  bool  false  no DPMS blanking
+    /dpms-on-ac-sleep              int   0      never sleep on AC
+    /dpms-on-ac-off                int   0      never power off on AC
+    /inactivity-on-ac              int   0      no inactivity suspend
+    /inactivity-sleep-mode-on-ac   int   0
+    /lock-screen-suspend-hibernate bool  false  no lock on suspend/hibernate
+-->
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="dpms-enabled" type="bool" value="false"/>
+  <property name="dpms-on-ac-sleep" type="int" value="0"/>
+  <property name="dpms-on-ac-off" type="int" value="0"/>
+  <property name="inactivity-on-ac" type="int" value="0"/>
+  <property name="inactivity-sleep-mode-on-ac" type="int" value="0"/>
+  <property name="lock-screen-suspend-hibernate" type="bool" value="false"/>
+</channel>

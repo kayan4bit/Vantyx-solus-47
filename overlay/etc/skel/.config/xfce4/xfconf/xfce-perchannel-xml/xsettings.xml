@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - xsettings channel (GTK and Xft).
+
+  Verified keys only (GROUND-TRUTH.md "xsettings channel", stable
+  across Xfce 4.18-4.20):
+    /Net/ThemeName           Vantyx-Glass (Liquid Glass GTK3/GTK4 theme)
+    /Net/IconThemeName       Papirus (existing Solus icon theme; the
+                              VANTYX app icons live in hicolor and
+                              resolve through the fallback chain)
+    /Net/FontName            Noto Sans 10 (shipped with the ISO)
+    /Gtk/MonospaceFontName   Hack 10 (shipped with the ISO)
+    /Gtk/CursorThemeName     Vantyx-Pointer (VANTYX cursor theme at
+                              /usr/share/icons/Vantyx-Pointer)
+    /Xft/*                   crisp subpixel rendering
+
+  Deliberately NOT set (unverified): /Gtk/ToolbarIconSize and any other
+  speculative key - a wrong name is silently ignored, so fewer and
+  correct beats more and guessed.
+-->
+<channel name="xsettings" version="1.0">
+  <property name="Net" type="empty">
+    <property name="ThemeName" type="string" value="Vantyx-Glass"/>
+    <property name="IconThemeName" type="string" value="Papirus"/>
+    <property name="FontName" type="string" value="Noto Sans 10"/>
+    <property name="EnableEventSounds" type="bool" value="false"/>
+    <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
+  </property>
+  <property name="Gtk" type="empty">
+    <property name="MonospaceFontName" type="string" value="Hack 10"/>
+    <property name="CursorThemeName" type="string" value="Vantyx-Pointer"/>
+  </property>
+  <property name="Xft" type="empty">
+    <property name="Antialias" type="int" value="1"/>
+    <property name="Hinting" type="int" value="1"/>
+    <property name="HintStyle" type="string" value="slight"/>
+    <property name="RGBA" type="string" value="rgb"/>
+  </property>
+</channel>

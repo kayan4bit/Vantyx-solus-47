@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VANTYX LINUX 47 (Solus Edition) - xfce4-terminal channel.
+
+  Every property below was verified against the upstream source
+  (xfce4-terminal terminal-preferences.c / terminal-preferences.h,
+  fetched 2026-11-26):
+    - keys are FLAT ("/font-name", not "/appearance/font-name");
+    - ENUM values are stored as their string nicks:
+        /background-mode      "transparent" (TERMINAL_BACKGROUND_TRANSPARENT)
+        /misc-tab-position    "bottom"      (GTK_POS_BOTTOM)
+        /scrolling-bar        "none"        (TERMINAL_SCROLLBAR_NONE)
+    - colors are "#rrggbb" strings; /color-palette is 16 colors
+      separated by ";".
+
+  Look: transparent obsidian glass over the wallpaper (needs the xfwm4
+  compositor, which xfwm4.xml enables), VANTYX 16-color palette, Hack
+  typeface, slim tabs at the bottom, visible frosted scrollbar (scrollback still
+  works via the wheel and Ctrl+Shift+F).
+-->
+<channel name="xfce4-terminal" version="1.0">
+  <!-- typeface -->
+  <property name="font-name" type="string" value="Hack 10"/>
+  <property name="font-use-system" type="bool" value="false"/>
+  <property name="font-allow-bold" type="bool" value="true"/>
+  <!-- palette -->
+  <property name="color-use-theme" type="bool" value="false"/>
+  <property name="color-foreground" type="string" value="#f4f5f7"/>
+  <property name="color-background" type="string" value="#0d0f14"/>
+  <property name="color-cursor" type="string" value="#77a9ff"/>
+  <property name="color-cursor-foreground" type="string" value="#090a0d"/>
+  <property name="color-cursor-use-default" type="bool" value="false"/>
+  <property name="color-selection" type="string" value="#090a0d"/>
+  <property name="color-selection-background" type="string" value="#3b6fd4"/>
+  <property name="color-selection-use-default" type="bool" value="false"/>
+  <property name="color-bold" type="string" value="#b9bec8"/>
+  <property name="color-bold-use-default" type="bool" value="false"/>
+  <property name="color-bold-is-bright" type="bool" value="false"/>
+  <!-- VANTYX 16-color palette (see BRANDING.md) -->
+  <property name="color-palette" type="string" value="#0d0f14;#ff5f57;#28c840;#febc2e;#77a9ff;#c792ea;#56c8f0;#b9bec8;#2a2e37;#ff837d;#4fdc61;#ffd05a;#9cc1ff;#dbb2f3;#83d8f7;#f4f5f7"/>
+  <!-- liquid glass background: 0.98 darkness = 98% opaque frosted obsidian
+       (user feedback round 2: 0.94 read as "too clear") -->
+  <property name="background-mode" type="string" value="transparent"/>
+  <property name="background-darkness" type="double" value="0.98"/>
+  <!-- chrome -->
+  <property name="misc-slim-tabs" type="bool" value="true"/>
+  <property name="misc-tab-position" type="string" value="bottom"/>
+  <property name="misc-menubar-default" type="bool" value="false"/>
+  <property name="misc-toolbar-default" type="bool" value="false"/>
+  <property name="misc-default-geometry" type="string" value="120x30"/>
+  <property name="misc-borders-default" type="bool" value="false"/>
+  <!-- scrollback -->
+  <!-- scrollback: visible frosted scrollbar on the right (themed by the
+       Vantyx-Glass css, terminal-window scrollbar rules) -->
+  <property name="scrolling-bar" type="string" value="right"/>
+  <property name="scrolling-lines" type="int" value="10000"/>
+  <property name="scrolling-unlimited" type="bool" value="true"/>
+  <property name="scrolling-on-output" type="bool" value="false"/>
+  <property name="scrolling-on-keystroke" type="bool" value="true"/>
+</channel>
