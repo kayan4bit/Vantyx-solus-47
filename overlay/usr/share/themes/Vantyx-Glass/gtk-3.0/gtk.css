@@ -1,0 +1,727 @@
+/*
+ * Vantyx-Glass - "Liquid Glass" GTK3 theme
+ * VANTYX LINUX 47 (Solus Edition)
+ *
+ * Dark, calm, precise. Glass surfaces are translucent fills with
+ * hairline borders and a gradient overlay that fakes the blur scrim
+ * (xfwm4 compositing has no blur; the look degrades, never blocks).
+ *
+ * Palette tokens (documentation/DESIGN-SYSTEM.md):
+ *   OBSIDIAN      #090A0D  deepest surface (entries, dialog wells)
+ *   GRAPHITE      #14161B  primary window background
+ *   TITANIUM      #B9BEC8  secondary text / detail
+ *   FROST         #F4F5F7  primary text
+ *   ELECTRIC      #77A9FF  the only interactive accent
+ *   ELECTRIC_DEEP #3B6FD4  pressed / deep accent shade
+ *   SILVER        #E9EBEF  soft light surface
+ * Status colors used inline (never as accents): EMBER #FFB454,
+ * MINT #6FE3A5, ROSE #FF7A90; the close traffic light is #FF5F57.
+ *
+ * Rules honored here: no url() assets and no @import (pure CSS);
+ * ELECTRIC is the only focus/selection/active accent; translucent
+ * fills sit on the dark scrim so FROST-on-GRAPHITE contrast (16.6:1)
+ * survives; motion is 120ms micro transitions only (ease-out
+ * approximates the design-system curve within GTK's limits).
+ *
+ * LightDM greeters (lightdm-gtk-greeter, slick-greeter) set
+ * theme-name=Vantyx-Glass and load THIS file automatically; the
+ * greeter window is a plain GtkWindow and needs no selectors of its
+ * own.
+ */
+
+/* --- 1. Color tokens (GTK3 defines colors globally; no :root exists) --- */
+@define-color obsidian      #090A0D;
+@define-color graphite      #14161B;
+@define-color titanium      #B9BEC8;
+@define-color frost         #F4F5F7;
+@define-color electric      #77A9FF;
+@define-color electric_deep #3B6FD4;
+@define-color silver        #E9EBEF;
+
+/* derived glass fills (literal so each surface class is greppable) */
+@define-color glass_button    rgba(26, 29, 36, 0.92);
+@define-color glass_button_hi rgba(38, 42, 52, 0.95);
+@define-color glass_header    rgba(13, 15, 19, 0.90);
+@define-color glass_menu      rgba(20, 22, 27, 0.88);
+@define-color hairline        rgba(255, 255, 255, 0.08);
+@define-color hairline_strong rgba(255, 255, 255, 0.10);
+
+/* --- 2. Global base --- */
+* { outline-color: alpha(@electric, 0.55); -gtk-outline-radius: 6px; }
+
+window, dialog, messagedialog {
+  background-color: @graphite;
+  color: @frost;
+}
+
+window:backdrop { color: @titanium; }
+
+/* client-side decorations (GTK apps without an xfwm4 frame) */
+decoration {
+  border-radius: 10px 10px 0px 0px;
+  box-shadow: 0px 24px 64px rgba(9, 10, 13, 0.60);
+}
+
+decoration:backdrop { box-shadow: 0px 16px 48px rgba(9, 10, 13, 0.40); }
+
+/* text selections everywhere: ELECTRIC background, OBSIDIAN text */
+selection { background-color: @electric; color: @obsidian; }
+
+label { color: @frost; }
+
+.dim-label { color: alpha(@titanium, 0.85); }
+
+label:disabled { color: alpha(@titanium, 0.45); }
+
+*:link { color: @electric; }
+*:visited { color: @electric_deep; }
+
+tooltip label { color: @frost; }
+
+/* --- 3. Buttons: translucent glass, macOS-like accent when active --- */
+button {
+  min-height: 24px;
+  min-width: 16px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid @hairline;
+  background-color: @glass_button;
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.04) 0%,
+                   rgba(255, 255, 255, 0.00) 45%,
+                   rgba(9, 10, 13, 0.08) 100%);
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.06);
+  color: @frost;
+  transition: all 120ms ease-out;
+}
+
+button:hover {
+  background-color: @glass_button_hi;
+  border-color: alpha(@electric, 0.55);
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.08);
+}
+
+button:active, button:checked {
+  background-color: @electric;
+  background-image: none;
+  border-color: @electric;
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.25);
+  color: @obsidian;
+}
+
+button:active:hover, button:checked:hover {
+  background-color: shade(@electric, 1.08);
+}
+
+button:disabled { opacity: 0.5; }
+
+button.flat {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+button.flat:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+button.flat:active, button.flat:checked {
+  background-color: alpha(@electric, 0.25);
+  color: @frost;
+}
+
+/* macOS-like accent buttons */
+button.suggested-action {
+  background-color: @electric;
+  color: @obsidian;
+  border-color: @electric;
+}
+
+button.suggested-action:hover { background-color: shade(@electric, 1.08); }
+button.suggested-action:active { background-color: @electric_deep; }
+
+/* destructive uses the traffic-light red (see header comment) */
+button.destructive-action {
+  background-color: #FF5F57;
+  color: @obsidian;
+  border-color: #FF5F57;
+}
+
+button.destructive-action:hover { background-color: #FF7168; }
+
+button.image-button { min-width: 24px; padding: 4px 6px; }
+
+/* --- 4. Entries: OBSIDIAN wells with an ELECTRIC focus ring --- */
+entry {
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background-color: @obsidian;
+  color: @frost;
+  border: 1px solid @hairline;
+  box-shadow: inset 0px 1px 2px rgba(9, 10, 13, 0.55);
+  transition: all 120ms ease-out;
+}
+
+entry:hover { border-color: alpha(@electric, 0.40); }
+
+entry:focus {
+  border-color: @electric;
+  box-shadow: 0px 0px 0px 2px alpha(@electric, 0.30),
+              inset 0px 1px 2px rgba(9, 10, 13, 0.55);
+}
+
+entry:disabled { opacity: 0.5; }
+
+entry selection { background-color: @electric; color: @obsidian; }
+
+entry image { color: @titanium; }
+entry image:hover { color: @frost; }
+
+entry progress { border-radius: 4px; background-color: @electric; }
+
+/* --- 5. Headerbars / titlebars --- */
+headerbar, .titlebar {
+  min-height: 34px;
+  padding: 3px 8px;
+  background-color: @glass_header;
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.06) 0%,
+                   rgba(255, 255, 255, 0.01) 50%,
+                   rgba(9, 10, 13, 0.05) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px 10px 0px 0px;
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.08);
+  color: @frost;
+}
+
+.titlebar:not(headerbar) {
+  background-color: @glass_header;
+  border-radius: 10px 10px 0px 0px;
+}
+
+/* centered bold title (centering itself is the headerbar layout) */
+headerbar .title, .titlebar .title { font-weight: 700; color: @frost; }
+
+headerbar .subtitle { color: @titanium; }
+
+headerbar:backdrop .title, .titlebar:backdrop .title { color: @titanium; }
+
+headerbar button, .titlebar button { min-height: 24px; margin: 2px 0px; }
+
+/* mac-like traffic-light hint for CSD windows */
+button.titlebutton {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0px;
+  margin: 2px 0px;
+  border-radius: 9999px;
+  background-image: none;
+  box-shadow: none;
+}
+
+button.titlebutton.close {
+  background-color: #FF5F57;
+  color: rgba(255, 255, 255, 0.92);
+  border-color: rgba(9, 10, 13, 0.30);
+}
+
+button.titlebutton.close:hover { background-color: #FF7168; }
+button.titlebutton.close:active { background-color: #D94A42; }
+
+/* --- 6. Menus, popovers, tooltips: the glass overlay class ---
+ * rgba(20,22,27,0.88) + gradient scrim + 12px radius + hairline
+ * border; item hover is ELECTRIC at 25% alpha, rounded 6px. */
+menu, .menu {
+  background-color: @glass_menu;
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(255, 255, 255, 0.02) 40%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 12px;
+  border: 1px solid @hairline_strong;
+  padding: 6px;
+  color: @frost;
+}
+
+popover.background {
+  background-color: @glass_menu;
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(255, 255, 255, 0.02) 40%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 12px;
+  border: 1px solid @hairline_strong;
+  padding: 4px;
+  color: @frost;
+}
+
+/* tooltips: same glass fill, 8px radius per DESIGN-SYSTEM */
+tooltip, tooltip.background {
+  background-color: @glass_menu;
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.045) 0%,
+                   rgba(9, 10, 13, 0.10) 100%);
+  border-radius: 8px;
+  border: 1px solid @hairline_strong;
+  padding: 4px 8px;
+}
+
+menu menuitem {
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: @frost;
+  transition: all 120ms ease-out;
+}
+
+menu menuitem:hover { background-color: alpha(@electric, 0.25); }
+
+menu menuitem:disabled { color: alpha(@titanium, 0.45); }
+
+menu menuitem accelerator { color: alpha(@titanium, 0.70); }
+menu menuitem:hover accelerator { color: alpha(@obsidian, 0.80); }
+
+menu separator {
+  background-color: rgba(185, 190, 200, 0.14);
+  min-height: 1px;
+  margin: 4px 8px;
+}
+
+modelbutton {
+  min-height: 24px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: transparent;
+  color: @frost;
+  transition: all 120ms ease-out;
+}
+
+modelbutton:hover { background-color: alpha(@electric, 0.25); }
+modelbutton:disabled { color: alpha(@titanium, 0.45); }
+
+/* --- 7. Scrollbars: 8px, rounded, FROSTED trough, ELECTRIC hover ---
+ * User feedback round: trough/slider were too faint over the glass
+ * surfaces. The trough is now a 45% obsidian frost so it reads on any
+ * backdrop, the slider is titanium at 45% (60% on hover). */
+scrollbar { background-color: transparent; }
+
+scrollbar trough {
+  background-color: rgba(9, 10, 13, 0.45);
+  border: none;
+  border-radius: 4px;
+}
+
+scrollbar.vertical slider {
+  min-width: 8px;
+  min-height: 32px;
+  border-radius: 4px;
+  background-color: rgba(185, 190, 200, 0.45);
+}
+
+scrollbar.horizontal slider {
+  min-height: 8px;
+  min-width: 32px;
+  border-radius: 4px;
+  background-color: rgba(185, 190, 200, 0.45);
+}
+
+scrollbar slider:hover { background-color: @electric; }
+scrollbar slider:active { background-color: @electric_deep; }
+scrollbar slider:disabled { opacity: 0.35; }
+
+/* xfce4-terminal: the terminal window carries the widget name
+ * "terminal-window"; give its scrollbar the same frosted treatment so
+ * scrolling content stays visible over the transparent terminal. */
+terminal-window scrollbar {
+  background-color: rgba(9, 10, 13, 0.75);
+}
+
+terminal-window scrollbar trough {
+  background-color: rgba(9, 10, 13, 0.75);
+}
+
+terminal-window scrollbar slider {
+  min-width: 10px;
+  background-color: rgba(119, 169, 255, 0.75);
+}
+
+terminal-window scrollbar slider:hover { background-color: @electric; }
+
+/* --- 8. Notebooks: active tab gets the ELECTRIC underline --- */
+notebook > header {
+  background-color: rgba(9, 10, 13, 0.30);
+  border: none;
+}
+
+notebook > header.top {
+  box-shadow: inset 0px -1px 0px rgba(255, 255, 255, 0.06);
+}
+
+notebook tab {
+  border-radius: 8px 8px 0px 0px;
+  padding: 4px 14px;
+  margin: 2px 2px 0px 2px;
+  background-color: transparent;
+  border: none;
+  color: @titanium;
+  transition: all 120ms ease-out;
+}
+
+notebook tab:hover { color: @frost; background-color: rgba(119, 169, 255, 0.08); }
+
+notebook tab:checked {
+  background-color: @glass_button;
+  color: @frost;
+  box-shadow: inset 0px -2px 0px 0px @electric;
+}
+
+notebook tab:disabled { color: alpha(@titanium, 0.45); }
+
+/* --- 9. Treeview, lists, sidebar (Thunar) --- */
+treeview { color: @frost; }
+
+treeview:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+treeview:selected, treeview:selected:focus {
+  background-color: @electric;
+  color: @obsidian;
+}
+
+columnheader button {
+  background-color: rgba(20, 22, 27, 0.60);
+  background-image: none;
+  border: none;
+  border-bottom: 1px solid @hairline;
+  border-radius: 0px;
+  box-shadow: none;
+  color: @titanium;
+  padding: 3px 6px;
+}
+
+columnheader button:hover { background-color: rgba(38, 42, 52, 0.60); color: @frost; }
+
+list { background-color: transparent; }
+
+list row {
+  border-radius: 6px;
+  padding: 2px 6px;
+  color: @frost;
+}
+
+list row:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+list row:selected { background-color: @electric; color: @obsidian; }
+
+/* Thunar shortcuts pane and GTK placessidebars */
+.sidebar, placessidebar {
+  background-color: rgba(9, 10, 13, 0.35);
+  color: @frost;
+}
+
+placessidebar row { border-radius: 6px; color: @frost; }
+
+placessidebar row:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+placessidebar row:selected { background-color: alpha(@electric, 0.25); }
+
+/* --- 10. Xfce panel: the VANTYX dock ---
+ * The panel background is styled HERE (not in xfconf).  IMPORTANT: the
+ * panel GtkWindow is named "XfcePanelWindow" (panel-window.c:
+ * gtk_widget_set_name(..., "XfcePanelWindow")); the old "#xfce4-panel"
+ * selector matches nothing and was the reason the dock rendered without
+ * its glass.  Both spellings are kept so any panel generation matches.
+ * Panel height is 48px; the fill is 85% graphite + gradient scrim + a
+ * 1px hairline on the free edge, giving the frosted-glass dock. */
+#XfcePanelWindow, #xfce4-panel {
+  background-color: rgba(20, 22, 27, 0.92);
+  background-image: linear-gradient(to bottom,
+                   rgba(255, 255, 255, 0.05) 0%,
+                   rgba(255, 255, 255, 0.02) 40%,
+                   rgba(9, 10, 13, 0.12) 100%);
+  border: none;
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.10);
+}
+
+#XfcePanelWindow button, #xfce4-panel button {
+  border-radius: 12px;
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: @frost;
+  padding: 0px;
+}
+
+/* Whisker Menu launcher (vantyx-logo icon) */
+#XfcePanelWindow #whiskermenu-button, #xfce4-panel #whiskermenu-button {
+  padding: 2px;
+  border-radius: 14px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#XfcePanelWindow #whiskermenu-button:hover,
+#xfce4-panel #whiskermenu-button:hover {
+  background-color: rgba(119, 169, 255, 0.15);
+}
+
+#XfcePanelWindow #whiskermenu-button:active,
+#xfce4-panel #whiskermenu-button:active {
+  background-color: alpha(@electric, 0.25);
+}
+
+/* window buttons (tasklist): flat, transparent, hover lift */
+.tasklist button, #XfcePanelWindow .tasklist button, #xfce4-panel .tasklist button {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 0px;
+  transition: all 120ms ease-out;
+}
+
+.tasklist button:hover, #XfcePanelWindow .tasklist button:hover,
+#xfce4-panel .tasklist button:hover {
+  background-color: rgba(119, 169, 255, 0.12);
+}
+
+.tasklist button:checked, #XfcePanelWindow .tasklist button:checked,
+#xfce4-panel .tasklist button:checked {
+  background-color: alpha(@electric, 0.25);
+}
+
+/* clock and systray tweaks */
+#clock-button, #XfcePanelWindow #clock-button, #xfce4-panel #clock-button {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 12px;
+  padding: 0px 8px;
+  font-weight: 600;
+  color: @frost;
+}
+
+#clock-button:hover, #XfcePanelWindow #clock-button:hover,
+#xfce4-panel #clock-button:hover {
+  background-color: rgba(119, 169, 255, 0.12);
+}
+
+#systray { padding: 2px 4px; }
+
+#XfcePanelWindow separator, #xfce4-panel separator {
+  background-color: rgba(185, 190, 200, 0.18);
+  min-width: 1px;
+  min-height: 1px;
+}
+
+/* --- 11. Progress bars, switches, checks and radios --- */
+progressbar { color: @titanium; font-size: smaller; }
+
+progressbar trough {
+  background-color: rgba(9, 10, 13, 0.55);
+  border: none;
+  border-radius: 6px;
+  min-height: 6px;
+  min-width: 6px;
+}
+
+progressbar progress {
+  background-color: @electric;
+  border: none;
+  border-radius: 6px;
+  min-height: 6px;
+  min-width: 6px;
+}
+
+switch {
+  min-width: 44px;
+  min-height: 24px;
+  border-radius: 9999px;
+  background-color: rgba(9, 10, 13, 0.55);
+  border: 1px solid @hairline;
+  color: transparent;
+  transition: all 120ms ease-out;
+}
+
+switch:hover { border-color: alpha(@electric, 0.40); }
+
+switch:checked { background-color: @electric; border-color: @electric; }
+
+switch:disabled { opacity: 0.5; }
+
+switch slider {
+  min-width: 20px;
+  min-height: 20px;
+  margin: 1px;
+  border-radius: 9999px;
+  background-color: @frost;
+  border: 1px solid rgba(9, 10, 13, 0.35);
+}
+
+check, radio {
+  min-width: 14px;
+  min-height: 14px;
+  margin: 2px;
+  border-radius: 4px;
+  background-color: @obsidian;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: @obsidian;
+  transition: all 120ms ease-out;
+}
+
+radio { border-radius: 9999px; }
+
+check:hover, radio:hover { border-color: alpha(@electric, 0.60); }
+
+check:checked, check:indeterminate,
+radio:checked, radio:indeterminate {
+  background-color: @electric;
+  border-color: @electric;
+  color: @obsidian;
+}
+
+check:disabled, radio:disabled { opacity: 0.5; }
+
+checkbutton, radiobutton { color: @frost; }
+
+/* --- 12. Spinbuttons and comboboxes --- */
+spinbutton {
+  background-color: @obsidian;
+  border-radius: 8px;
+  border: 1px solid @hairline;
+  color: @frost;
+}
+
+spinbutton:hover { border-color: alpha(@electric, 0.40); }
+
+spinbutton entry {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 8px 0px 0px 8px;
+  min-height: 26px;
+  padding: 4px 8px;
+}
+
+spinbutton entry:focus {
+  box-shadow: inset 0px 0px 0px 2px alpha(@electric, 0.30);
+}
+
+spinbutton button {
+  min-width: 22px;
+  min-height: 26px;
+  padding: 0px 4px;
+  border: none;
+  border-radius: 0px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: @titanium;
+}
+
+spinbutton button:hover { background-color: rgba(119, 169, 255, 0.12); color: @frost; }
+
+spinbutton button:active { background-color: alpha(@electric, 0.25); }
+
+spinbutton button:last-child { border-radius: 0px 7px 7px 0px; }
+
+combobox arrow { color: @titanium; }
+combobox arrow:hover { color: @electric; }
+
+/* --- 13. Toolbars, actionbars, statusbars --- */
+toolbar {
+  padding: 3px;
+  background-color: rgba(13, 15, 19, 0.60);
+  box-shadow: inset 0px -1px 0px rgba(255, 255, 255, 0.06);
+}
+
+toolbar button {
+  min-height: 24px;
+  padding: 2px 8px;
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 8px;
+}
+
+toolbar button:hover { background-color: rgba(119, 169, 255, 0.12); }
+
+toolbar button:checked { background-color: alpha(@electric, 0.25); color: @frost; }
+
+actionbar {
+  background-color: rgba(13, 15, 19, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4px;
+}
+
+statusbar {
+  color: @titanium;
+  padding: 4px 10px;
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.06);
+}
+
+/* --- 14. Infobars (status tints from DESIGN-SYSTEM, never accents) --- */
+infobar { border-style: none; }
+
+infobar.info { background-color: rgba(59, 111, 212, 0.22); }
+
+infobar.question { background-color: rgba(119, 169, 255, 0.18); }
+
+infobar.warning { background-color: rgba(255, 180, 84, 0.20); }
+
+infobar.error { background-color: rgba(255, 122, 144, 0.20); }
+
+infobar label { color: @frost; }
+
+/* --- 15. Separators, frames, panes, scales, misc --- */
+separator {
+  background-color: rgba(185, 190, 200, 0.12);
+  min-width: 1px;
+  min-height: 1px;
+}
+
+frame > border, .frame {
+  border-color: rgba(185, 190, 200, 0.12);
+  border-radius: 4px;
+}
+
+paned > separator {
+  background-color: rgba(185, 190, 200, 0.10);
+  min-width: 1px;
+  min-height: 1px;
+}
+
+scale trough {
+  background-color: rgba(9, 10, 13, 0.55);
+  border: none;
+  border-radius: 4px;
+  min-height: 4px;
+  min-width: 4px;
+}
+
+scale highlight { background-color: @electric; border-radius: 4px; }
+
+scale slider {
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 9999px;
+  background-color: @frost;
+  border: 1px solid rgba(9, 10, 13, 0.40);
+}
+
+scale slider:hover { background-color: @electric; }
+
+textview text { background-color: @obsidian; color: @frost; }
+
+textview text selection { background-color: @electric; color: @obsidian; }
+
+/* --- 16. LightDM note ---
+ * lightdm-gtk-greeter and slick-greeter set theme-name=Vantyx-Glass
+ * and therefore load this file automatically; the greeter window is a
+ * plain GtkWindow and picks up the styling above.  No greeter-specific
+ * selectors (nor asset paths) are required. */
+
+/* end of Vantyx-Glass gtk-3.0/gtk.css */
