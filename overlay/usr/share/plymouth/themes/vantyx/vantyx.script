@@ -1,0 +1,193 @@
+# VANTYX LINUX 47 (Solus Edition) boot splash - plymouth "script" plugin theme.
+#
+# Layout (relative to the screen center):
+#   vantyx-boot-logo.png  dot-matrix VANTYX wordmark
+#   dot.png / dot-dim.png five electric progress dots, 26 px apart,
+#                         below the wordmark; lit dots follow the boot
+#                         progress reported by plymouth
+#   prompt + dot row      password entry, shown when the boot asks for
+#                         one, hidden again on the next normal display
+#   message text          boot status messages in titanium Silkscreen 12
+#
+# Syntax notes (verified against the plymouth script plugin sources):
+#   - functions are defined with `fun name (args) { ... }` and are
+#     passed to Plymouth.Set*Function by name;
+#   - the object constructors are `Image ("file.png")` and `Sprite ()`
+#     (the `Image.New`/`Sprite.New` spelling does not exist in current
+#     plymouth; the official example theme uses the call syntax);
+#   - C-style `for (init; cond; step)` loops are supported and top-level
+#     variables live in the `global` hash, which allows dynamic access
+#     via `global["dot_sprite_" + i]` even though the language has no
+#     array values.
+
+# ---------------------------------------------------------------------------
+# Screen geometry
+# ---------------------------------------------------------------------------
+screen_width = Window.GetWidth ();
+screen_height = Window.GetHeight ();
+center_x = screen_width / 2;
+center_y = screen_height / 2;
+
+# ---------------------------------------------------------------------------
+# Assets
+# ---------------------------------------------------------------------------
+logo = Image ("vantyx-boot-logo.png");
+logo_width = logo.GetWidth ();
+logo_height = logo.GetHeight ();
+
+dot = Image ("dot.png");
+dot_dim = Image ("dot-dim.png");
+
+# ---------------------------------------------------------------------------
+# Wordmark sprite
+# ---------------------------------------------------------------------------
+logo_sprite = Sprite ();
+logo_sprite.SetImage (logo);
+logo_sprite.SetPosition (center_x - logo_width / 2,
+                         center_y - logo_height / 2 - 90, 0);
+
+# ---------------------------------------------------------------------------
+# Progress dots
+# ---------------------------------------------------------------------------
+# Five dots, 26 px apart, centered below the wordmark. The sprites are
+# stored in top-level variables (dot_sprite_0 .. dot_sprite_4) so that
+# refresh_dots() can reach them through the global hash by index.
+dots_total = 5;
+dot_spacing = 26;
+dot_width = dot.GetWidth ();
+
+dots_row_width = (dots_total - 1) * dot_spacing + dot_width;
+dots_x = center_x - dots_row_width / 2;
+dots_y = center_y + 40;
+
+for (i = 0; i < dots_total; i = i + 1)
+{
+    global["dot_sprite_" + i] = Sprite ();
+    global["dot_sprite_" + i].SetImage (dot_dim);
+    global["dot_sprite_" + i].SetPosition (dots_x + i * dot_spacing,
+                                           dots_y, 0);
+}
+
+# Light up the first `progress * 5` dots, dim the rest.
+fun refresh_dots (progress)
+{
+    for (i = 0; i < dots_total; i = i + 1)
+    {
+        if (progress * dots_total > i)
+        {
+            global["dot_sprite_" + i].SetImage (dot);
+        }
+        else
+        {
+            global["dot_sprite_" + i].SetImage (dot_dim);
+        }
+    }
+}
+
+fun boot_progress (duration, progress)
+{
+    refresh_dots (progress);
+}
+
+Plymouth.SetBootProgressFunction (boot_progress);
+
+# Initial paint: all dots dim until the first progress report arrives.
+refresh_dots (0);
+
+# ---------------------------------------------------------------------------
+# Password prompt
+# ---------------------------------------------------------------------------
+# `bullets` is the number of typed characters. One electric dot per
+# character, up to password_dots_total. The prompt text itself is drawn
+# in titanium above the dot row.
+password_dots_total = 12;
+password_dots_x = center_x - ((password_dots_total - 1) * dot_spacing) / 2;
+password_dots_y = center_y + 130;
+
+password_prompt_sprite = Sprite ();
+
+for (i = 0; i < password_dots_total; i = i + 1)
+{
+    global["password_dot_sprite_" + i] = Sprite ();
+    global["password_dot_sprite_" + i].SetPosition (password_dots_x + i * dot_spacing,
+                                                    password_dots_y, 0);
+}
+
+fun display_password (prompt, bullets)
+{
+    if (prompt == "")
+    {
+        password_prompt_sprite.SetImage (NULL);
+    }
+    else
+    {
+        prompt_image = Image.Text (prompt, 0.72, 0.75, 0.78, 1.0, "Silkscreen 12");
+        password_prompt_sprite.SetImage (prompt_image);
+        password_prompt_sprite.SetPosition (center_x - prompt_image.GetWidth () / 2,
+                                            password_dots_y - 40, 0);
+    }
+
+    for (i = 0; i < password_dots_total; i = i + 1)
+    {
+        if (i < bullets)
+        {
+            global["password_dot_sprite_" + i].SetImage (dot);
+        }
+        else
+        {
+            # Hide by replacing the sprite: SetImage (NULL) would keep
+            # the previously drawn dot visible.
+            global["password_dot_sprite_" + i] = Sprite ();
+            global["password_dot_sprite_" + i].SetPosition (password_dots_x + i * dot_spacing,
+                                                            password_dots_y, 0);
+        }
+    }
+}
+
+fun display_normal ()
+{
+    # Back to the plain splash: replace the prompt and dot sprites with
+    # fresh imageless ones. (SetImage (NULL) does NOT clear a sprite:
+    # the script plugin keeps the previous image; a brand-new Sprite ()
+    # has no image and is therefore not drawn.)
+    password_prompt_sprite = Sprite ();
+    for (i = 0; i < password_dots_total; i = i + 1)
+    {
+        global["password_dot_sprite_" + i] = Sprite ();
+        global["password_dot_sprite_" + i].SetPosition (password_dots_x + i * dot_spacing,
+                                                        password_dots_y, 0);
+    }
+}
+
+Plymouth.SetDisplayPasswordFunction (display_password);
+Plymouth.SetDisplayNormalFunction (display_normal);
+
+# ---------------------------------------------------------------------------
+# Boot messages
+# ---------------------------------------------------------------------------
+message_sprite = Sprite ();
+message_y = center_y + 180;
+
+fun display_message (message)
+{
+    message_image = Image.Text (message, 0.72, 0.75, 0.78, 1.0, "Silkscreen 12");
+    message_sprite.SetImage (message_image);
+    message_sprite.SetPosition (center_x - message_image.GetWidth () / 2,
+                                message_y, 0);
+}
+
+fun hide_message (message)
+{
+    # Replace with a fresh imageless sprite; assigning through the
+    # global variable slot hides the previous message.
+    message_sprite = Sprite ();
+}
+
+fun update_status (status)
+{
+    display_message (status);
+}
+
+Plymouth.SetDisplayMessageFunction (display_message);
+Plymouth.SetHideMessageFunction (hide_message);
+Plymouth.SetUpdateStatusFunction (update_status);

@@ -1,0 +1,4 @@
+[Daemon]
+Theme=vantyx
+ShowDelay=5
+DeviceTimeout=5

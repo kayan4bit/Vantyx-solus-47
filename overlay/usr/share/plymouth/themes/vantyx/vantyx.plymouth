@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Vantyx
+Description=VANTYX LINUX 47 dot-matrix boot animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/vantyx
+ScriptFile=/usr/share/plymouth/themes/vantyx/vantyx.script
